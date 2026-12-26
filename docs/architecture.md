@@ -4,7 +4,7 @@
 **Research title:** Design and Experimental Evaluation of an Offline-First Agricultural Data Collection Application for Unstable and Low-Bandwidth Network Conditions in Zambia  
 **Document type:** System Architecture Specification  
 **Status:** Approved architectural direction; detailed design under refinement  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 11 November 2026
 
 ---
@@ -489,7 +489,7 @@ The intended synchronization sequence is:
 8. The client updates local operation status using the returned evidence.
 9. The research verification process checks the pending queue and final server state.
 
-The exact payload structures, receipt schema, transaction boundaries, retry parameters and batch behavior are governed by `sync-protocol.md` and must be finalized before synchronization implementation.
+The accepted operation-identity, idempotency, retry, receipt-outcome and verification principles are defined in `sync-protocol.md` and ADR-0001. Detailed payload and receipt schemas, exact sequencing mechanism, batch size, HTTP error mapping, transaction implementation and measurement boundaries remain implementation or pilot-stage details.
 
 ---
 
