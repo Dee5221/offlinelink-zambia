@@ -1,6 +1,6 @@
 # OfflineLink Zambia — Implementation Status
 
-**Version:** 0.1  
+**Version:** 0.2  
 **Updated:** 26 December 2026
 
 This document separates committed implementation artifacts from functionality that remains planned or unverified.
@@ -12,17 +12,16 @@ This document separates committed implementation artifacts from functionality th
 | Repository ignore rules | Committed | Root `.gitignore` |
 | Safe environment template | Committed | Root `.env.example` |
 | Development setup guide | Committed | `docs/development-setup.md` |
-| Backend project metadata | Committed | `backend/pyproject.toml` |
+| Backend project metadata and dependencies | Committed | `backend/pyproject.toml` |
 | Backend FastAPI application entry point | Committed | `backend/app/main.py` |
 | Versioned health endpoint | Implemented in source; execution verification pending | `backend/app/api/health.py` |
-| Backend health tests | Committed; execution verification pending | `backend/tests/test_health.py` |
+| Backend health tests | Committed; execution verification pending | `backend/tests/test_health.py` |\n| SQLAlchemy domain models | Committed; metadata tests pending execution | `backend/app/models/agricultural.py` |\n| Initial Alembic migration | Committed; database migration pending execution | `backend/migrations/versions/0001_initial_domain.py` |\n| Domain metadata tests | Committed; execution verification pending | `backend/tests/test_domain_metadata.py` |
 | Frontend React/TypeScript shell | Committed; build verification pending | `frontend/src/` |
 | CI workflow | Committed; first workflow run pending | `.github/workflows/ci.yml` |
 
 ## 2. Not yet implemented
 
-- PostgreSQL connection and persistence models.
-- Versioned database migrations.
+- Verified PostgreSQL connectivity and executed migration against a local database.
 - Farmer, Farm, Crop and Observation API schemas and read endpoints.
 - Authentication and authorization.
 - IndexedDB schema and local-first CRUD workflows.
