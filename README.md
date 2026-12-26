@@ -185,6 +185,7 @@ offlinelink-zambia/
 │   ├── README-stage0.md
 │   ├── api-contract.md
 │   ├── architecture.md
+│   ├── data-dictionary.md
 │   ├── requirements.md
 │   ├── sync-protocol.md
 │   └── test-plan.md
@@ -206,9 +207,9 @@ The following documents provide the project's detailed specifications and govern
 | Document | Description |
 |---|---|
 | `docs/README-stage0.md` | Stage 0 progress, governance, and readiness |
-| `docs/requirements.md` | Research objectives, questions, scope, and requirements |
-| `docs/architecture.md` | Planned system architecture and component responsibilities |
-| `docs/api-contract.md` | API structure, endpoints, and data contracts |
+| `docs/requirements.md` | Research objectives, questions, scope, and system requirements |
+| `docs/architecture.md` | Approved architectural direction and component responsibilities; implementation remains pending |
+| `docs/data-dictionary.md` | Approved agricultural entities, fields, types, relationships and validation constraints |\n| `docs/api-contract.md` | API structure, endpoints, and data contracts |
 | `docs/sync-protocol.md` | Synchronization behavior, operation identity, retries, and verification |
 | `docs/test-plan.md` | Functional, synchronization, and experimental test strategy |
 | `docs/decisions/README.md` | Architecture Decision Record guidelines |
@@ -280,19 +281,19 @@ Security requirements must be verified through implementation evidence and testi
 
 <badge color="warning">Implementation pending</badge>
 
-The project has an initial Git repository structure and a documented Stage 0 technical and research foundation.
+The project has a documented Stage 0 technical and research foundation, including an accepted baseline decision record, approved domain model and aligned requirements, architecture, API, synchronization and testing specifications. Documentation approval does not indicate that application implementation or test execution has begun.
 
 | Area | Current status |
 |---|---|
 | Research title and objectives | Approved |
 | Research questions and scope | Established |
 | Repository structure | Prepared |
-| Requirements documentation | Reviewed |
-| Architecture documentation | Reviewed |
-| API contract | Reviewed; detailed specifications remain open |
-| Synchronization protocol | Reviewed; protocol parameters remain open |
-| Test plan | Drafted for review |
-| ADR governance | Documented |
+| Requirements documentation | Version 0.3; aligned with approved data dictionary |
+| Architecture documentation | Version 0.3; approved direction, implementation pending |
+| API contract | Version 0.4; contract baseline documented, implementation pending |
+| Synchronization protocol | Version 0.3; core semantics accepted, schemas and pilot parameters remain open |
+| Test plan | Testing strategy approved; execution pending implementation |
+| Data dictionary | Approved; authoritative domain model |\n| ADR governance | Stage 0 baseline accepted |
 | Security policy | Reviewed |
 | Frontend implementation | Not started |
 | Backend implementation | Not started |
@@ -344,7 +345,7 @@ The project will maintain a clear distinction between:
 
 Material changes to research objectives, system architecture, synchronization behavior, or experimental methodology must be documented and reviewed.
 
-The repository documentation is the shared reference for implementation and research activities.
+The repository documentation is the shared reference for implementation and research activities. `data-dictionary.md` is authoritative for domain fields and constraints; `sync-protocol.md` and ADR-0001 govern accepted synchronization semantics. Where implementation-level schemas or experimental parameters remain open, the responsible specification identifies them explicitly.
 
 ## 17. Project Repository
 
