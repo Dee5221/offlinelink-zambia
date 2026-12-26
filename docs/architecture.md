@@ -4,7 +4,7 @@
 **Research title:** Design and Experimental Evaluation of an Offline-First Agricultural Data Collection Application for Unstable and Low-Bandwidth Network Conditions in Zambia  
 **Document type:** System Architecture Specification  
 **Status:** Approved architectural direction; detailed design under refinement  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 11 November 2026
 
 ---
@@ -736,22 +736,25 @@ Generated code must be checked against the actual repository and the approved do
 
 ---
 
-## 14. Outstanding Architectural Decisions
+## 14. Outstanding Architectural Decisions and Implementation Details
 
-The following details remain subject to further specification or approval:
+The agricultural data model is approved and authoritative in `data-dictionary.md`; its field types, requiredness, nullability, lengths, relationships and validation constraints are not outstanding decisions.
 
-- Exact agricultural data field types and validation constraints.
-- Final database model and migration design.
-- Exact synchronization request and response schemas.
-- Receipt structure and idempotency retention behavior.
-- Retry classification, limits and backoff policy.
-- Batch size and partial acceptance behavior.
-- Final-state verification implementation.
+The following details remain to be specified, selected or established at the appropriate implementation or pilot stage:
+
+- Final database model mapping and migration design, consistent with the approved data dictionary.
+- Exact synchronization request and response schemas and receipt fields.
+- Exact sequencing field/mechanism for preserving logical operation order.
+- Database uniqueness implementation and payload-equivalence comparison for idempotency.
+- HTTP status and structured error mapping for approved receipt outcomes and non-retryable conflicts.
+- Batch size and operational limits; per-operation outcomes and partial acceptance are already approved.
+- Detailed final-state verification algorithm and evidence representation.
 - Research dashboard process boundaries.
-- Detailed network capture procedure.
-- Final selection of supporting frontend and migration tools.
+- Network traffic capture method and boundaries.
+- Verified synchronization timing start and end events.
+- Final selection/configuration of supporting frontend and migration tools.
 
-These open items must be resolved at the appropriate design stage before dependent components are implemented.
+The accepted synchronization semantics, including immutable full-record snapshots per logical edit, one change-log entry per logical operation, atomic operation/effect/receipt persistence, project-wide operation identity, five total attempts, 1/2/4/8-second transient retry delays, non-retryable validation/relationship/idempotency conflicts, and receipt outcomes processed/duplicate/rejected, are governed by `sync-protocol.md` and ADR-0001. They must not be listed as undecided.
 
 ---
 
@@ -768,6 +771,7 @@ They must not be interpreted as evidence that the application, API, database or 
 **Related documents:**
 
 - `requirements.md`
+- `data-dictionary.md`
 - `api-contract.md`
 - `sync-protocol.md`
 - `test-plan.md`
