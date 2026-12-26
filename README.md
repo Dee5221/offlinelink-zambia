@@ -155,7 +155,9 @@ offlinelink-zambia/
 │   └── tests/
 │
 ├── frontend/
-│   ├── public/
+│   ├── index.html
+│   ├── package.json
+│   └── src/
 │   ├── src/
 │   │   ├── app/
 │   │   ├── components/
@@ -171,6 +173,12 @@ offlinelink-zambia/
 │   └── tests/
 │
 ├── research/
+│   └── README.md
+├── infra/
+│   └── README.md
+├── docs/
+│   ├── development-setup.md
+│   ├── implementation-status.md
 │   ├── analysis/
 │   ├── network-profiles/
 │   ├── protocol/
@@ -209,9 +217,12 @@ The following documents provide the project's detailed specifications and govern
 | `docs/README-stage0.md` | Stage 0 progress, governance, and readiness |
 | `docs/requirements.md` | Research objectives, questions, scope, and system requirements |
 | `docs/architecture.md` | Approved architectural direction and component responsibilities; implementation remains pending |
-| `docs/data-dictionary.md` | Approved agricultural entities, fields, types, relationships and validation constraints |\n| `docs/api-contract.md` | API structure, endpoints, and data contracts |
+| `docs/data-dictionary.md` | Approved agricultural entities, fields, types, relationships and validation constraints |
+| `docs/api-contract.md` | API structure, endpoints, and data contracts |
 | `docs/sync-protocol.md` | Synchronization behavior, operation identity, retries, and verification |
 | `docs/test-plan.md` | Functional, synchronization, and experimental test strategy |
+| `docs/development-setup.md` | Local Linux development environment setup |
+| `docs/implementation-status.md` | Evidence-based implementation and verification tracking |
 | `docs/decisions/README.md` | Architecture Decision Record guidelines |
 | `docs/decisions/0001-stage-zero-baseline.md` | Stage 0 research and architecture baseline |
 | `SECURITY.md` | Security requirements and vulnerability-reporting policy |
@@ -296,11 +307,11 @@ The project has a documented Stage 0 technical and research foundation, includin
 | Data dictionary | Approved; authoritative domain model |
 | ADR governance | Stage 0 baseline accepted |
 | Security policy | Reviewed |
-| Frontend implementation | Not started |
-| Backend implementation | Not started |
+| Frontend implementation | Initial React/TypeScript shell committed; build verification pending |
+| Backend implementation | FastAPI application and health endpoint committed; runtime verification pending |
 | Database implementation | Not started |
 | Synchronization implementation | Not started |
-| Experimental execution | Not started |
+| CI workflow | Committed; first run pending |\n| Experimental execution | Not started |
 
 **Important:** No application source code or experimental results are currently claimed by this README. Progress must be updated as implementation and verification evidence becomes available.
 
@@ -330,7 +341,7 @@ cd offlinelink-zambia
 git status
 ```
 
-The exact installation and execution instructions for the frontend, backend, database, and research tools will be added when their implementation and configuration files are established.
+See `docs/development-setup.md` for the local environment baseline. Backend commands are run from `backend/` and frontend commands from `frontend/`. The initial backend and frontend foundations are committed, but must not be treated as verified until the CI workflow or equivalent local checks pass.
 
 Do not assume that application services can currently be started from this repository.
 
