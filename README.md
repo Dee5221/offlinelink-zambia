@@ -289,11 +289,12 @@ The project has a documented Stage 0 technical and research foundation, includin
 | Research questions and scope | Established |
 | Repository structure | Prepared |
 | Requirements documentation | Version 0.3; aligned with approved data dictionary |
-| Architecture documentation | Version 0.3; approved direction, implementation pending |
+| Architecture documentation | Version 0.4; approved direction, implementation pending |
 | API contract | Version 0.4; contract baseline documented, implementation pending |
 | Synchronization protocol | Version 0.3; core semantics accepted, schemas and pilot parameters remain open |
 | Test plan | Testing strategy approved; execution pending implementation |
-| Data dictionary | Approved; authoritative domain model |\n| ADR governance | Stage 0 baseline accepted |
+| Data dictionary | Approved; authoritative domain model |
+| ADR governance | Stage 0 baseline accepted |
 | Security policy | Reviewed |
 | Frontend implementation | Not started |
 | Backend implementation | Not started |
