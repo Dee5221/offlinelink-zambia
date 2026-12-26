@@ -52,7 +52,7 @@ python -m pip install -e ".[dev]"
 python -m uvicorn app.main:app --reload
 ```
 
-The canonical health endpoint is `http://127.0.0.1:8000/api/v1/health`. The current endpoint is a process-level health check and does not establish database readiness.
+The canonical health endpoint is `http://127.0.0.1:8000/api/v1/health`. The current endpoint is a process-level health check and does not establish database readiness.\n\nAfter configuring PostgreSQL and confirming that the local database exists, apply the initial migration from the `backend/` directory:\n\n```bash\nalembic upgrade head\n```\n\nDo not run migrations until the configured database target has been checked.
 
 ## 6. Frontend environment
 
