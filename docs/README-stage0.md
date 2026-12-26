@@ -3,7 +3,7 @@
 **Project:** OfflineLink Zambia  
 **Research title:** Design and Experimental Evaluation of an Offline-First Agricultural Data Collection Application for Unstable and Low-Bandwidth Network Conditions in Zambia  
 **Document status:** Foundation baseline — updated  
-**Version:** 0.3  
+**Version:** 0.4  
 **Last updated:** 26 December 2026
 
 ---
@@ -74,20 +74,20 @@ The following research and design foundations have been approved:
 
 ### 4.2 Specified baseline with implementation-critical details still open
 
-The following matters have a documented baseline but still require final specification, verification or freeze before the dependent implementation or main experiments:
+The following implementation-specific details or experimental parameters still require specification, verification or freeze before the dependent implementation or main experiments:
 
-- Exact full-record and change-log request and response schemas.
+- Exact full-record and change-log request and response schemas and detailed receipt fields.
 - Final HTTP status-code mapping and detailed error response structure.
 - Authentication and authorization implementation details.
-- Final operation status and receipt response structures.
+- Exact operation sequence representation.
 - Batch-size selection and any pilot-dependent batch configuration.
 - Final network traffic capture boundaries and measurement procedure.
 - Final database migration and testing tool selections, where not already fixed by the architecture.
 - Pilot verification and freeze of main-trial parameters.
 
-The synchronization protocol document records its protocol baseline and identifies implementation-critical parameters that remain to be finalized. Its existence must not be interpreted as evidence that synchronization has been implemented or that all experimental parameters have been frozen.
+The synchronization protocol document now records the accepted operation snapshot/change-entry semantics, operation identity and idempotency rules, atomic processing requirement, retry classes and limits, receipt outcomes, partial-batch acceptance and verified-completion criteria. Remaining implementation details and measurement parameters are identified separately. Its existence must not be interpreted as evidence that synchronization has been implemented or that all experimental parameters have been frozen.
 
-The agricultural entity field definitions, types, requiredness, nullability, maximum lengths and relationships are not pending: they are defined in the approved `data-dictionary.md`.
+The agricultural entity field definitions, types, requiredness, nullability, maximum lengths and relationships are not pending: they are defined in the approved `data-dictionary.md`. The core synchronization semantics listed above are also approved in ADR-0001 and `sync-protocol.md`; only their detailed wire schemas and implementation mappings remain open.
 
 Approval of a general design direction does not automatically certify implementation or successful testing.
 
