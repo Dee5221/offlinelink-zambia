@@ -1,6 +1,6 @@
 # Backend — OfflineLink Zambia
 
-**Status:** Scaffold documentation only; backend implementation not started.
+**Status:** Initial FastAPI, SQLAlchemy domain model and Alembic migration foundation committed; runtime and database verification pending.
 
 ## Responsibilities
 
@@ -17,7 +17,7 @@ The backend will provide the FastAPI application, API routing, domain validation
 - Operation identity, receipt and corresponding data mutation must be atomic.
 - Synchronization behavior must follow the accepted ADR and `docs/sync-protocol.md`.
 
-## Planned structure
+## Current foundation\n\nThe repository currently includes the FastAPI application entry point, versioned health endpoint, SQLAlchemy mappings for Farmer, Farm, Crop and Observation, Alembic configuration and the initial schema migration. These files have not yet been verified against a running PostgreSQL instance.\n\n## Planned structure
 
 ```text
 backend/
@@ -34,4 +34,4 @@ backend/
 └── pyproject.toml
 ```
 
-This is the intended structure, not a claim that these modules already exist.
+This is the intended structure. Only files currently committed in the repository should be treated as existing implementation.
