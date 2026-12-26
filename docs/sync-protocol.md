@@ -3,8 +3,8 @@
 **Project:** OfflineLink Zambia  
 **Research title:** Design and Experimental Evaluation of an Offline-First Agricultural Data Collection Application for Unstable and Low-Bandwidth Network Conditions in Zambia  
 **Document type:** Synchronization Protocol Specification  
-**Status:** Protocol baseline approved; implementation-critical parameters pending finalization  
-**Version:** 0.2  
+**Status:** Approved protocol semantics; implementation-specific schemas and experimental parameters remain open  
+**Version:** 0.3  
 **Date:** 11 November 2026
 
 ---
@@ -172,7 +172,7 @@ The required information includes:
 - Processing status.
 - Relevant transmission attempt information.
 
-The exact operation schema remains subject to the final protocol contract.
+The exact serialized operation schema remains subject to the API contract. Operation identity, logical operation granularity and snapshot/change-entry semantics are governed by this protocol and ADR-0001.
 
 ---
 
@@ -199,7 +199,7 @@ The full-record strategy must:
 
 ### 5.3 Repeated Edits
 
-The strategy must not silently collapse multiple logical edits unless the workload specification explicitly defines that behavior.
+Each logical edit must preserve its own full-record snapshot when the operation is created. Snapshots belonging to separate logical operations must not be silently coalesced, replaced or reconstructed from a later record state.
 
 The treatment of repeated edits to the same entity must be consistent with the logical workload and expected-state calculation.
 
@@ -255,7 +255,7 @@ The logical lifecycle is:
 
 An operation may also encounter a rejection or failure condition.
 
-The exact status values and transition rules must be defined in the final implementation contract.
+The protocol receipt outcomes are processed, duplicate and rejected. Client-local lifecycle labels such as pending and in progress may be used for queue management, but must not replace these server receipt outcomes.
 
 ### 7.2 Local Persistence
 
@@ -282,7 +282,7 @@ The server must:
 6. Persist the resulting effect and processing metadata.
 7. Provide the appropriate acknowledgement or receipt.
 
-Operation processing and the corresponding data mutation should be atomic where supported by the database design.
+Operation processing identity/receipt persistence and the corresponding data mutation must be committed atomically. The implementation must not expose a processed receipt without its effect, or commit an effect without its operation identity. Database transaction design must enforce this invariant.
 
 ---
 
@@ -313,18 +313,18 @@ Operation identity and its resulting data mutation should be persisted transacti
 
 This reduces the possibility of recording an operation as processed without persisting its corresponding effect, or persisting an effect without recording its processing identity.
 
-### 8.4 Outstanding Idempotency Decisions
+### 8.4 Accepted Idempotency Rules
 
-The following details must be finalized:
+The following rules are approved:
 
-- Operation identity scope.
-- Database uniqueness constraints.
-- Idempotency retention period.
-- Behavior when an existing operation ID is submitted with a different payload.
-- Response behavior for repeated operation delivery.
-- Handling of expired or unavailable operation-processing records.
+- Operation identity is project-wide across the synchronization methods and is based on the client-generated UUIDv4 operation ID.
+- The same operation ID with an equivalent payload returns the existing processing outcome and must not reapply the effect.
+- The same operation ID with a different payload is rejected as an idempotency conflict.
+- Operation identity and the resulting mutation/receipt must be persisted atomically.
+- Operation identity records must be retained throughout the research evidence-retention period.
+- A retry after an ambiguous response must use the original operation ID and original payload.
 
-These details must be agreed before synchronization implementation begins.
+Database uniqueness constraints, exact payload-equivalence implementation and response/error mapping must be specified in implementation contracts without changing these approved semantics.
 
 ---
 
@@ -376,7 +376,7 @@ Retry configuration must be:
 
 Retry parameters must not be silently changed between methods.
 
-The actual retry limits and backoff values remain to be approved.
+The approved retry policy is five total transmission attempts per logical operation, including the initial attempt. For transient failures, retry delays are 1, 2, 4 and 8 seconds before the remaining attempts. Validation failures, relationship failures and idempotency conflicts are non-retryable. After the fifth unsuccessful attempt, the operation remains available for inspection and is marked failed; it must not be silently discarded. If the response is ambiguous or lost after server processing, retry the same operation ID and payload.
 
 ---
 
@@ -405,9 +405,15 @@ The client must only treat an operation as processed after receiving valid proce
 
 A missing or ambiguous response must not automatically cause the client to discard the operation.
 
-### 10.4 Receipt Schema
+### 10.4 Approved Receipt Outcomes and Open Schema Details
 
-The exact receipt structure, status values, response codes and retrieval behavior must be finalized before implementation.
+The approved receipt outcomes are:
+
+- processed: this operation was newly processed and its effect committed.
+- duplicate: this operation ID and equivalent payload were already processed; the existing outcome is returned without reapplying the effect.
+- rejected: this operation was not applied, including validation, relationship or idempotency-conflict rejection.
+
+The exact receipt fields, response codes, error details and retrieval representation remain to be specified in the API contract. These schema details must preserve the approved outcome semantics.
 
 ---
 
@@ -423,7 +429,7 @@ Both synchronization methods must receive equivalent operation sequences.
 
 Where multiple logical operations affect the same entity, the required ordering must be preserved.
 
-The ordering mechanism must be defined consistently for both methods.
+The approved principle is that each logical operation has a stable sequence/order within the workload and that both methods preserve the same required order, particularly for edits to the same entity. The exact sequencing field or mechanism remains an implementation detail to define in the API and operation schema.
 
 ### 11.3 Deterministic Expected State
 
@@ -492,24 +498,18 @@ The final operation status must be based on the protocol's processing and acknow
 
 ## 13. Batch Processing
 
-Batching may be used to submit multiple logical operations in one request.
+Batch processing returns an individual result for every logical operation in the submitted batch and permits partial acceptance. One rejected operation must not cause already accepted independent operations to be reported as rejected, or vice versa.
 
-However, its exact behavior must be finalized before implementation.
+The approved semantics are:
 
-The design must establish:
+- Each operation in a batch is evaluated and identified independently.
+- Each operation receives its own receipt outcome: processed, duplicate or rejected.
+- Accepted and rejected operations are distinguishable.
+- Failed operations are retried individually using their original operation IDs and payloads, subject to the shared retry policy.
+- Duplicate delivery within or across batches must not apply an operation more than once.
+- Both methods must use equivalent batching conditions for paired experimental comparisons.
 
-- Whether both methods use batching.
-- Whether batch sizes are identical or method-specific.
-- How operations are identified within a batch.
-- How partial acceptance is represented.
-- How failed operations are retried.
-- How duplicate operations within a batch are handled.
-- How operation receipts are returned.
-- How request and attempt counts are measured.
-
-Any batch configuration used during a main trial must be fixed and recorded.
-
-Batch behavior must not introduce an unfair advantage or reliability difference between synchronization methods.
+The exact batch size and any operational upper limit will be determined during pilot testing and recorded before main trials. The API contract must define the final batch envelope and per-operation response schema.
 
 ---
 
@@ -722,33 +722,33 @@ Detailed test procedures and acceptance evidence are defined in `test-plan.md`.
 
 ---
 
-## 19. Protocol Freeze Checklist
+## 19. Protocol Decision and Parameter Register
 
-The following decisions must be finalized and approved before synchronization implementation begins.
+The following table distinguishes accepted semantics from details that remain to be specified or measured. Accepted rules are governed by ADR-0001 and must not be reclassified as pending.
 
 | ID | Decision | Status |
 |---|---|---|
 | SP-01 | Operation ID format | Approved: client-generated UUIDv4 |
 | SP-02 | Entity ID format | Approved: client-generated UUIDv4 |
-| SP-03 | Operation identity across retries | Approved: reuse the original ID |
+| SP-03 | Operation identity across retries | Approved: reuse the original ID and payload |
 | SP-04 | Logical workload equivalence | Approved |
-| SP-05 | Operation ordering principles | Approved; exact sequencing mechanism pending |
-| SP-06 | Full-record representation semantics | Defined at baseline; detailed payload schema pending |
-| SP-07 | Change-log representation semantics | Defined at baseline; detailed payload schema pending |
-| SP-08 | Batch size and partial acceptance | Pending |
-| SP-09 | Retryable failure classification | Pending |
-| SP-10 | Non-retryable failure classification | Pending |
-| SP-11 | Maximum attempts or stopping rule | Pending |
-| SP-12 | Backoff policy | Pending |
-| SP-13 | Receipt schema | Pending |
-| SP-14 | Idempotency scope and retention | Pending |
-| SP-15 | Existing ID with different payload behavior | Pending |
-| SP-16 | Conflict and error semantics | Pending |
-| SP-17 | Final-state verification algorithm | Pending |
-| SP-18 | Network capture method and boundaries | Pending |
-| SP-19 | Verified completion timing boundaries | Pending |
+| SP-05 | Operation ordering principles | Approved; exact sequence field/mechanism remains to be specified |
+| SP-06 | Full-record representation semantics | Approved: one immutable full-record snapshot per logical edit at operation creation; no silent coalescing |
+| SP-07 | Change-log representation semantics | Approved: one change entry per logical operation |
+| SP-08 | Batch behavior | Approved: per-operation outcomes and partial acceptance; batch size/limit pending pilot |
+| SP-09 | Retryable failure classification | Approved: transient network, timeout, connection and server-availability failures |
+| SP-10 | Non-retryable failure classification | Approved: validation, relationship and idempotency conflicts |
+| SP-11 | Maximum attempts | Approved: five total attempts per logical operation, including initial attempt |
+| SP-12 | Backoff policy | Approved: transient retry delays of 1, 2, 4 and 8 seconds |
+| SP-13 | Receipt outcomes | Approved: processed, duplicate, rejected; detailed receipt schema pending |
+| SP-14 | Idempotency scope and retention | Approved: project-wide operation identity; retain through research evidence-retention period |
+| SP-15 | Existing ID with different payload | Approved: reject as idempotency conflict |
+| SP-16 | Atomicity and conflict semantics | Approved: operation identity, receipt and data mutation atomic; exact HTTP/error mapping pending |
+| SP-17 | Verified completion | Approved: all scheduled operations have processing evidence, no unresolved pending operations, expected final server state matches and consistency checks pass; implementation algorithm details pending |
+| SP-18 | Network capture method and boundaries | Pending: define and document before pilot/main trials |
+| SP-19 | Verified completion timing boundaries | Pending: define exact start/end events before pilot/main trials |
 
-No synchronization implementation should begin with unresolved decisions that directly affect its correctness or experimental validity.
+Only unresolved implementation and measurement details remain open. They must be resolved before the implementation or experimental stage that depends on them.
 
 ---
 
@@ -775,13 +775,14 @@ This document establishes the approved synchronization principles and the baseli
 
 The shared logical workload, stable operation identity, equivalent correctness requirements, duplicate-prevention direction, processing evidence and final-state verification criteria form the protocol foundation.
 
-Exact retry parameters, batch behavior, receipt schemas, idempotency retention, conflict semantics and measurement boundaries remain subject to final approval.
+The retry limits and delays, failure classes, receipt outcome labels, idempotency behavior and partial-batch acceptance semantics are approved. The detailed API payload/receipt schemas, sequence representation, batch size, exact HTTP error mapping, network capture boundaries and timing events remain to be specified or established during pilot testing.
 
 **Implementation status:** Not implemented.
 
 **Related documents:**
 
 - `requirements.md`
+- `data-dictionary.md`
 - `architecture.md`
 - `api-contract.md`
 - `test-plan.md`
