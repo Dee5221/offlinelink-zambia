@@ -141,55 +141,29 @@ The repository is organized to separate application components, research tooling
 
 ```text
 offlinelink-zambia/
-│
 ├── backend/
 │   ├── app/
 │   │   ├── api/
-│   │   ├── core/
-│   │   ├── models/
-│   │   ├── repositories/
-│   │   ├── schemas/
-│   │   ├── services/
-│   │   └── synchronization/
-│   ├── migrations/
-│   └── tests/
-│
+│   │   └── main.py
+│   ├── tests/
+│   └── pyproject.toml
 ├── frontend/
+│   ├── src/
+│   │   ├── App.tsx
+│   │   ├── main.tsx
+│   │   └── styles.css
 │   ├── index.html
 │   ├── package.json
-│   └── src/
-│   ├── src/
-│   │   ├── app/
-│   │   ├── components/
-│   │   ├── db/
-│   │   ├── features/
-│   │   │   ├── crops/
-│   │   │   ├── farmers/
-│   │   │   ├── farms/
-│   │   │   ├── observations/
-│   │   │   └── synchronization/
-│   │   ├── services/
-│   │   └── styles/
-│   └── tests/
-│
+│   ├── tsconfig.json
+│   └── vite.config.ts
 ├── research/
 │   └── README.md
 ├── infra/
 │   └── README.md
 ├── docs/
+│   ├── decisions/
 │   ├── development-setup.md
 │   ├── implementation-status.md
-│   ├── analysis/
-│   ├── network-profiles/
-│   ├── protocol/
-│   ├── raw-results/
-│   ├── scripts/
-│   └── workloads/
-│
-├── docs/
-│   ├── decisions/
-│   │   ├── 0001-stage-zero-baseline.md
-│   │   └── README.md
 │   ├── README-stage0.md
 │   ├── api-contract.md
 │   ├── architecture.md
@@ -197,11 +171,11 @@ offlinelink-zambia/
 │   ├── requirements.md
 │   ├── sync-protocol.md
 │   └── test-plan.md
-│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── .env.example
 ├── .gitignore
-├── .vscode/
-│   └── settings.json
 ├── README.md
 └── SECURITY.md
 ```
