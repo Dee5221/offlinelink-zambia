@@ -309,7 +309,7 @@ The server must:
 
 ### 8.3 Atomic Processing
 
-Operation identity and its resulting data mutation should be persisted transactionally where supported.
+Operation identity, receipt and the resulting data mutation must be persisted atomically as stated in Section 7.3.
 
 This reduces the possibility of recording an operation as processed without persisting its corresponding effect, or persisting an effect without recording its processing identity.
 
@@ -338,7 +338,7 @@ The policy must distinguish between failures that may be retried and failures th
 
 ### 9.2 Retryable Failure Classes
 
-The final implementation must define the retry behavior for conditions such as:
+The following transient conditions are retryable under the approved retry schedule:
 
 - Server unavailability.
 - Connection interruption.
@@ -349,7 +349,7 @@ The final implementation must define the retry behavior for conditions such as:
 
 ### 9.3 Non-Retryable Failure Classes
 
-Validation failures and other permanent rejection conditions must not be treated as ordinary transient connectivity failures.
+Validation failures, relationship failures and idempotency conflicts are non-retryable. They must be returned as rejected outcomes with structured reason information; exact HTTP status mapping is an API-contract detail.
 
 The client must receive sufficient information to distinguish these conditions.
 
