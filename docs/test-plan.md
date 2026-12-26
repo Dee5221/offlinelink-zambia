@@ -4,7 +4,7 @@
 **Research title:** Design and Experimental Evaluation of an Offline-First Agricultural Data Collection Application for Unstable and Low-Bandwidth Network Conditions in Zambia  
 **Document type:** Software Testing and Experimental Validation Plan  
 **Status:** Testing strategy approved; test execution pending implementation  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 11 November 2026
 
 ---
@@ -228,7 +228,7 @@ The following conditions must be tested.
 | DATA-09 | Compare local and server validation | Validation behavior is consistent |
 | DATA-10 | Verify synthetic test fixtures | Research tests use synthetic records only |
 
-The final field-level validation conditions must follow the approved data dictionary and API schemas.
+Field-level test cases must be derived from `data-dictionary.md` and `api-contract.md`. At minimum, cover UUIDv4 format, required and blank values, each declared maximum text length, the two nullable fields, date-only parsing, timestamp timezone and ordering, parent existence and correct entity type, and preservation of logical timestamps. Test both valid boundary values and invalid values immediately outside the constraints. Client and server validation outcomes must be compared.
 
 ---
 
