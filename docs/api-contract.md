@@ -3,9 +3,9 @@
 **Project:** OfflineLink Zambia  
 **Research title:** Design and Experimental Evaluation of an Offline-First Agricultural Data Collection Application for Unstable and Low-Bandwidth Network Conditions in Zambia  
 **Document type:** API Contract Specification  
-**Status:** API conventions and resource write boundaries established; detailed schemas under refinement  
-**Version:** 0.3  
-**Date:** 13 November 2026
+**Status:** Revised for approval  
+**Version:** 0.4  
+**Date:** 26 December 2026
 
 ---
 
@@ -17,7 +17,7 @@ This document defines the application programming interface (API) contract for O
 
 It establishes the conventions, endpoint inventory, identifier formats, timestamp standards, data exchange principles, resource access boundaries and error-handling expectations governing communication between the frontend application and backend server.
 
-The contract serves as a shared technical reference for frontend and backend development. Both implementation workflows must follow the same approved contract. Neither side should independently introduce endpoint paths, payload fields, identifier formats or response structures.
+The contract serves as a shared technical reference for frontend and backend development. Both implementation workflows must follow the same approved contract.
 
 ### 1.2 Scope
 
@@ -30,7 +30,7 @@ The API supports:
 - Operation processing status and receipt retrieval.
 - Structured validation and error reporting.
 
-The API is designed around an offline-first client. Field-officer record mutations must first be persisted locally and placed in the synchronization queue. Normal online connectivity must not introduce a separate direct-write path that bypasses the synchronization protocol.
+The application follows an offline-first approach. Field-officer record mutations must first be persisted locally and placed in the synchronization queue. Normal online connectivity must not introduce a separate direct-write path that bypasses the synchronization protocol.
 
 ### 1.3 Contract Status
 
@@ -39,24 +39,23 @@ The following conventions and boundaries are established:
 - `/api/v1` is the canonical API prefix.
 - `/api/v1/health` is the canonical versioned health endpoint.
 - Agricultural resource endpoints are read-only for the field-officer application.
-- Field-officer record mutations are submitted through the synchronization endpoints.
+- Field-officer record mutations are submitted through synchronization endpoints.
 - Entity identifiers use client-generated UUIDv4 values.
 - Logical operation identifiers use client-generated UUIDv4 values and remain stable across retries.
 - Timestamps use UTC ISO 8601 representation.
+- Agricultural entity definitions follow `data-dictionary.md`.
 - API errors use a structured JSON envelope.
 - DELETE operations are excluded from the initial API scope.
 
-Exact synchronization payload schemas, receipt structures, detailed error status mappings and authentication implementation details remain subject to specification and approval.
+Detailed synchronization request and response structures, receipt structures, HTTP error mappings and authentication implementation details remain subject to their respective specifications and approval.
 
 ---
 
 ## 2. Contract Principles
 
-All API development must follow these principles.
-
 ### 2.1 JSON Communication
 
-The application API will use JSON request and response bodies over HTTP.
+The application API uses JSON request and response bodies over HTTP.
 
 Request and response structures must be documented and validated.
 
@@ -70,15 +69,15 @@ New application endpoints must use this prefix unless an approved architectural 
 
 ### 2.3 Stable Identifiers
 
-Entity identifiers and operation identifiers must use the approved UUIDv4 format.
+Agricultural entity identifiers and synchronization operation identifiers use UUIDv4 values.
 
 Identifiers must remain consistent across frontend persistence, synchronization submissions and backend processing.
 
 ### 2.4 Timestamp Standard
 
-Timestamps must use ISO 8601 with UTC timezone information.
+Timestamps use ISO 8601 with UTC timezone information.
 
-The expected representation is equivalent to:
+Example:
 
 `2026-11-11T08:30:00Z`
 
@@ -89,6 +88,8 @@ The frontend and backend must apply the same timestamp interpretation.
 Request data must be validated before it is accepted for processing.
 
 Invalid data must produce a documented structured error response.
+
+Agricultural field validation must follow the approved `data-dictionary.md`.
 
 ### 2.6 Contract Consistency
 
@@ -114,8 +115,6 @@ This boundary applies whether the client is offline or online.
 
 ## 3. API Endpoint Inventory
 
-The following endpoint inventory establishes the planned initial API surface.
-
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/v1/health` | Canonical versioned API health check |
@@ -132,7 +131,7 @@ The following endpoint inventory establishes the planned initial API surface.
 | POST | `/api/v1/sync/change-log` | Submit a change-log synchronization batch |
 | GET | `/api/v1/sync/operations/{operation_id}` | Retrieve operation processing status or receipt |
 
-The unversioned `/health` endpoint is optional and is intended only as a deployment convenience. `/api/v1/health` remains the canonical application health endpoint.
+The unversioned `/health` endpoint is optional and intended only as a deployment convenience. `/api/v1/health` remains the canonical application health endpoint.
 
 ### 3.1 Resource Access Rules
 
@@ -144,7 +143,7 @@ The following rules apply:
 - Resource POST endpoints are not part of the initial field-officer API.
 - Resource PATCH endpoints are not part of the initial field-officer API.
 - Resource DELETE endpoints are excluded.
-- Field-officer record creation and modification must be submitted through the synchronization endpoints.
+- Field-officer record creation and modification must be submitted through synchronization endpoints.
 
 The backend must not expose an alternative ordinary field-officer write path that bypasses the synchronization protocol.
 
@@ -172,7 +171,7 @@ Pagination is deferred unless justified by actual requirements or implementation
 
 ### 4.1 Entity Identifiers
 
-All supported agricultural entities must use UUIDv4 identifiers generated by the client.
+All supported agricultural entities use client-generated UUIDv4 identifiers.
 
 | Entity | Identifier |
 |---|---|
@@ -185,7 +184,7 @@ The identifier must remain unchanged between local persistence and central synch
 
 ### 4.2 Operation Identifiers
 
-Each logical synchronization operation must receive a client-generated UUIDv4 operation identifier.
+Each logical synchronization operation receives a client-generated UUIDv4 operation identifier.
 
 The identifier must:
 
@@ -200,32 +199,52 @@ A retry must not generate a new operation identifier.
 
 ### 4.3 Identifier Scope
 
-The exact database uniqueness constraints, operation identity scope and idempotency retention rules are defined through the synchronization protocol and database design.
+Database uniqueness constraints, operation identity scope and idempotency retention rules are governed by the approved synchronization protocol and database design.
 
 ---
 
 ## 5. Timestamp and Data Conventions
 
-### 5.1 Timestamp Fields
+### 5.1 Entity Timestamp Fields
 
-The initial agricultural data dictionary includes:
+The four agricultural entities include:
 
 - `created_at`
 - `updated_at`
 
-Additional operation and synchronization timestamps may be required by the final protocol.
+These represent the logical creation and latest modification times of the record.
 
-All timestamp values must use UTC ISO 8601 representation.
+They must be preserved through synchronization. Server receipt or processing timestamps are separate operational metadata and must not overwrite the entity's logical timestamps.
 
-### 5.2 Optional Fields
+### 5.2 Date-Only Fields
 
-Optional fields must have explicitly documented nullability.
+The following agricultural fields use date-only values:
 
-The frontend and backend must agree on whether an optional field may be omitted, supplied as null or required.
+- `Crop.planting_date`
+- `Observation.observation_date`
 
-### 5.3 Relationships
+Date-only values use ISO 8601 calendar-date format:
 
-The initial agricultural relationships are:
+`YYYY-MM-DD`
+
+They must not be silently interpreted as UTC timestamps.
+
+### 5.3 Optional Fields and Nullability
+
+Optional fields must follow the approved data dictionary.
+
+The initial model explicitly permits null values for:
+
+- `Crop.planting_date`
+- `Observation.notes`
+
+All other domain attributes defined in the data dictionary are required and non-nullable.
+
+The frontend and backend must agree on how nullable values are represented in requests and responses.
+
+### 5.4 Relationships
+
+The approved agricultural relationships are:
 
 - A farm is associated with a farmer.
 - A crop is associated with a farm.
@@ -233,7 +252,7 @@ The initial agricultural relationships are:
 
 The backend must validate the relevant relationships before accepting persisted data.
 
-### 5.4 Pagination
+### 5.5 Pagination
 
 Pagination is not mandatory in the initial API specification.
 
@@ -243,70 +262,82 @@ If a justified requirement introduces pagination, a single consistent convention
 
 ## 6. Agricultural Entity Contract
 
-The initial domain consists of four entities.
+The agricultural entity definitions in this section are governed by the approved `data-dictionary.md`. The API must not independently redefine or contradict those definitions.
 
 ### 6.1 Farmer
 
-Proposed fields:
-
-- `farmer_id`
-- `first_name`
-- `last_name`
-- `created_at`
-- `updated_at`
+| Field | Type | Required | Nullable |
+|---|---|---|---|
+| `farmer_id` | UUIDv4 | Yes | No |
+| `first_name` | VARCHAR(100) | Yes | No |
+| `last_name` | VARCHAR(100) | Yes | No |
+| `created_at` | TIMESTAMPTZ | Yes | No |
+| `updated_at` | TIMESTAMPTZ | Yes | No |
 
 ### 6.2 Farm
 
-Proposed fields:
+| Field | Type | Required | Nullable |
+|---|---|---|---|
+| `farm_id` | UUIDv4 | Yes | No |
+| `farmer_id` | UUIDv4 | Yes | No |
+| `farm_name` | VARCHAR(150) | Yes | No |
+| `district` | VARCHAR(100) | Yes | No |
+| `created_at` | TIMESTAMPTZ | Yes | No |
+| `updated_at` | TIMESTAMPTZ | Yes | No |
 
-- `farm_id`
-- `farmer_id`
-- `farm_name`
-- `district`
-- `created_at`
-- `updated_at`
+`farmer_id` references `Farmer.farmer_id`.
 
 ### 6.3 Crop
 
-Proposed fields:
+| Field | Type | Required | Nullable |
+|---|---|---|---|
+| `crop_id` | UUIDv4 | Yes | No |
+| `farm_id` | UUIDv4 | Yes | No |
+| `crop_name` | VARCHAR(100) | Yes | No |
+| `season` | VARCHAR(100) | Yes | No |
+| `planting_date` | DATE | No | Yes |
+| `created_at` | TIMESTAMPTZ | Yes | No |
+| `updated_at` | TIMESTAMPTZ | Yes | No |
 
-- `crop_id`
-- `farm_id`
-- `crop_name`
-- `season`
-- `planting_date`
-- `created_at`
-- `updated_at`
+`farm_id` references `Farm.farm_id`.
 
 ### 6.4 Observation
 
-Proposed fields:
+| Field | Type | Required | Nullable |
+|---|---|---|---|
+| `observation_id` | UUIDv4 | Yes | No |
+| `crop_id` | UUIDv4 | Yes | No |
+| `observation_date` | DATE | Yes | No |
+| `observation_type` | VARCHAR(100) | Yes | No |
+| `notes` | VARCHAR(2000) | No | Yes |
+| `created_at` | TIMESTAMPTZ | Yes | No |
+| `updated_at` | TIMESTAMPTZ | Yes | No |
 
-- `observation_id`
-- `crop_id`
-- `observation_date`
-- `observation_type`
-- `notes`
-- `created_at`
-- `updated_at`
+`crop_id` references `Crop.crop_id`.
 
-### 6.5 Data Model Status
+### 6.5 Shared Data Validation Rules
 
-The field inventory reflects the current approved data-model direction.
+The API must enforce the approved data dictionary, including:
 
-The following details must be finalized in the data-model specification before implementation:
+- UUIDv4 format for entity identifiers.
+- Required and non-nullable fields.
+- Maximum text lengths.
+- Non-empty values for required text fields after trimming.
+- Valid ISO 8601 calendar dates for date-only fields.
+- UTC-aware timestamps.
+- `updated_at` must not precede `created_at`.
+- Valid parent-child relationships.
+- Preservation of logical entity timestamps during synchronization.
 
-- Exact field data types.
-- Required and optional fields.
-- Nullability.
-- String length and format constraints.
-- Date validation rules.
-- Relationship enforcement.
-- Server-side validation behavior.
+The `district` and `season` fields remain free text in the initial research model.
 
-The API must not introduce additional sensitive or unnecessary farmer fields without review.
+The experimental dataset must use synthetic records and must not contain real farmer personal information.
 
-Experimental records must be synthetic.
+### 6.6 Data Model Authority
+
+`data-dictionary.md` is the authoritative source for agricultural entity fields, data types, requiredness, nullability, maximum lengths, relationships and domain validation constraints.
+
+If a discrepancy occurs between this API contract and the data dictionary, the discrepancy must be resolved through documentation review before implementation. Frontend and backend developers must not independently choose competing interpretations.
 
 ---
 
@@ -314,7 +345,7 @@ Experimental records must be synthetic.
 
 ### 7.1 General Principle
 
-API errors must use a consistent JSON structure.
+API errors use a consistent JSON structure.
 
 The initial error envelope is:
 
@@ -373,7 +404,9 @@ Purpose:
 
 Submit queued logical operations using the full-record synchronization representation.
 
-The request must carry sufficient information to identify each logical operation and the complete record representation required by the approved protocol.
+The request must carry sufficient information to identify each logical operation and the complete record snapshot required by the approved synchronization protocol.
+
+Each logical edit must retain its own snapshot as defined by that protocol.
 
 ### 8.2 Change-Log Synchronization
 
@@ -385,7 +418,7 @@ Purpose:
 
 Submit queued logical operations using individual change entries.
 
-The request must carry sufficient information to identify each logical operation and represent the corresponding change according to the approved protocol.
+Each logical operation must be represented by its corresponding change-log entry according to the approved protocol.
 
 ### 8.3 Shared Operation Information
 
@@ -399,7 +432,7 @@ Each submitted logical operation must include the information required by the ap
 - Client creation time or sequence metadata where required.
 - Protocol or version identifier.
 
-The exact JSON structures and field constraints are not yet frozen.
+Exact JSON structures and field constraints must follow the synchronization protocol and be incorporated into the final endpoint schemas before implementation.
 
 ### 8.4 Processing Responses
 
@@ -423,7 +456,7 @@ Purpose:
 
 Retrieve the processing status or receipt associated with a logical operation.
 
-The exact response fields and status lifecycle must be finalized in `sync-protocol.md`.
+The response fields and status lifecycle must conform to the approved synchronization protocol.
 
 ---
 
@@ -478,7 +511,7 @@ Required validation areas include:
 4. Request and response schema validation.
 5. UUIDv4 identifier validation.
 6. UTC timestamp validation.
-7. Agricultural entity relationship validation.
+7. Agricultural entity field and relationship validation against the data dictionary.
 8. Structured error response validation.
 9. Operation identity preservation across retries.
 10. Duplicate operation recognition.
@@ -509,20 +542,20 @@ The following items remain open and must be resolved before the dependent implem
 
 | Item | Required decision |
 |---|---|
-| Agricultural field schemas | Final types, requiredness, nullability and validation constraints |
 | Error status mapping | Exact HTTP statuses and error codes |
 | Error details | Final structure of the `details` field |
 | Authentication and authorization | Access-control approach, role permissions and protected endpoints |
-| Synchronization requests | Full-record and change-log batch request schemas |
+| Synchronization requests | Final full-record and change-log batch request schemas |
 | Synchronization responses | Processing result and receipt schemas |
-| Operation lifecycle | Exact operation status definitions |
-| Idempotency | Scope, retention and conflict behavior |
+| Operation lifecycle | Exact operation status definitions and mapping |
 | Batch handling | Batch size and partial acceptance rules |
 | Operation status retrieval | Exact status and receipt response structure |
 | List endpoints | Filtering and pagination requirements, if justified |
 | Administrative operations | Whether separate controlled write interfaces are required for research setup or test fixtures |
 
-These decisions must be reflected in the relevant API and synchronization documentation before dependent implementation begins.
+The agricultural entity field definitions, types, requiredness, nullability, lengths and relationships are no longer open decisions. They are defined in the approved `data-dictionary.md`.
+
+Synchronization-specific decisions must be checked against `sync-protocol.md` so that the two documents do not introduce conflicting rules.
 
 ---
 
@@ -542,15 +575,19 @@ Material changes must be recorded in `docs/decisions/`.
 
 The frontend and backend must not independently modify the contract.
 
+Changes to agricultural entity definitions must also be reflected in `data-dictionary.md`.
+
 ---
 
 ## 13. Document Status
 
-This document establishes the API conventions, planned initial endpoint inventory and field-officer resource write boundaries.
+This document establishes the API conventions, planned initial endpoint inventory, agricultural entity API representation and field-officer resource write boundaries.
 
 The canonical API prefix, identifier formats, timestamp standard, read-only resource access and local-first mutation principle are established.
 
-Exact request and response schemas, detailed error mappings, synchronization receipt structures and access-control implementation details remain subject to final specification and approval.
+The agricultural entity schemas are governed by the approved data dictionary.
+
+Exact synchronization request and response schemas, detailed error mappings and access-control implementation details remain subject to final specification and approval.
 
 **Implementation status:** Not implemented.
 
@@ -558,6 +595,7 @@ Exact request and response schemas, detailed error mappings, synchronization rec
 
 - `requirements.md`
 - `architecture.md`
+- `data-dictionary.md`
 - `sync-protocol.md`
 - `test-plan.md`
 - `SECURITY.md`
