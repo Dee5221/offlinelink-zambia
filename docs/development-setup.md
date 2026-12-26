@@ -44,7 +44,15 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 ```
 
-Backend dependencies and commands will be added to `backend/pyproject.toml` when the initial backend implementation is established. Do not install ad-hoc packages globally.
+Install the committed backend package and development tools:
+
+```bash
+cd backend
+python -m pip install -e ".[dev]"
+python -m uvicorn app.main:app --reload
+```
+
+The canonical health endpoint is `http://127.0.0.1:8000/api/v1/health`. The current endpoint is a process-level health check and does not establish database readiness.
 
 ## 6. Frontend environment
 
@@ -55,7 +63,15 @@ node --version
 npm --version
 ```
 
-The frontend package manifest and scripts will be established in `frontend/` as part of the frontend foundation. Keep dependencies local to that package.
+Install the frontend dependencies and start the development server:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite is configured for `http://127.0.0.1:5173`. Keep dependencies local to the frontend package.
 
 ## 7. PostgreSQL
 
@@ -79,7 +95,7 @@ Before development work begins, record successful version checks and confirm:
 - PostgreSQL service is available.
 - Local environment file is not tracked by Git.
 
-Application tests are not yet available and must not be reported as passing until implemented and run.
+The backend health test and frontend typecheck/build scripts are committed. They must not be reported as passing until executed locally or by a successful GitHub Actions run.
 
 ## 10. Source-of-truth documents
 
