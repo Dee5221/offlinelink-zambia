@@ -145,7 +145,10 @@ offlinelink-zambia/
 │   ├── app/
 │   │   ├── api/
 │   │   └── main.py
+│   ├── migrations/
+│   │   └── versions/
 │   ├── tests/
+│   ├── alembic.ini
 │   └── pyproject.toml
 ├── frontend/
 │   ├── src/
