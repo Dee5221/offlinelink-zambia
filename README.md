@@ -282,8 +282,8 @@ The project has a documented Stage 0 technical and research foundation, includin
 | ADR governance | Stage 0 baseline accepted |
 | Security policy | Reviewed |
 | Frontend implementation | Initial React/TypeScript shell committed; build verification pending |
-| Backend implementation | FastAPI application and health endpoint committed; runtime verification pending |
-| Database implementation | Not started |
+| Backend implementation | FastAPI application, SQLAlchemy domain models and initial migration committed; runtime verification pending |
+| Database foundation | Four domain tables and initial Alembic migration committed; PostgreSQL migration execution pending |
 | Synchronization implementation | Not started |
 | CI workflow | Committed; first run pending |\n| Experimental execution | Not started |
 
@@ -294,7 +294,7 @@ The project has a documented Stage 0 technical and research foundation, includin
 The planned development sequence is:
 
 1. **Stage 0 – Research and technical foundation:** Establish requirements, architecture, API contracts, synchronization protocol, testing strategy, security requirements, and decision records.
-2. **Stage 1 – Backend foundation:** Establish the backend application, database integration, data models, validation, and API foundation.
+2. **Stage 1 – Backend foundation:** Establish the backend application, database integration, approved domain models, migrations, validation and API foundation. Initial FastAPI, SQLAlchemy models and migration scaffolding are now committed; database execution and API implementation remain pending.
 3. **Stage 2 – Frontend and offline persistence:** Develop the user interface, local data management, and offline-first workflows.
 4. **Stage 3 – Synchronization implementation:** Implement full-record and change-log synchronization, operation identity, retry handling, receipts, and verification.
 5. **Stage 4 – Integration and verification:** Integrate the application components and execute the required functional and synchronization tests.
