@@ -4,7 +4,7 @@
 **Research title:** Design and Experimental Evaluation of an Offline-First Agricultural Data Collection Application for Unstable and Low-Bandwidth Network Conditions in Zambia  
 **Document type:** Software Testing and Experimental Validation Plan  
 **Status:** Testing strategy approved; test execution pending implementation  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 11 November 2026
 
 ---
@@ -213,7 +213,7 @@ The system must support four agricultural entities:
 - Crop.
 - Observation.
 
-The following conditions must be tested.
+The following conditions must be tested against the authoritative field-level constraints in `data-dictionary.md`.
 
 | Test ID | Test condition | Expected outcome |
 |---|---|---|
@@ -226,7 +226,7 @@ The following conditions must be tested.
 | DATA-07 | Submit invalid date values | Invalid data is rejected according to the approved validation rules |
 | DATA-08 | Submit a duplicate entity identifier | Duplicate handling follows the approved data contract |
 | DATA-09 | Compare local and server validation | Validation behavior is consistent |
-| DATA-10 | Verify synthetic test fixtures | Research tests use synthetic records only |
+| DATA-10 | Verify synthetic test fixtures | Research tests use synthetic records only |\n| DATA-11 | Submit malformed or non-UUIDv4 entity identifiers | Invalid identifiers are rejected |\n| DATA-12 | Submit text at and beyond each approved maximum length | Boundary values are accepted and over-limit values are rejected |\n| DATA-13 | Omit or null each required field | Required fields are rejected when absent or null |\n| DATA-14 | Submit null for `Crop.planting_date` and `Observation.notes` | Explicitly nullable fields are accepted as null |\n| DATA-15 | Submit null for other domain attributes | Non-nullable attributes are rejected |\n| DATA-16 | Submit invalid date-only values and timestamp offsets | Invalid calendar dates or nonconforming timestamps are rejected |\n| DATA-17 | Set `updated_at` earlier than `created_at` | Record is rejected |\n| DATA-18 | Submit valid UUID with missing or wrong-type parent reference | Relationship is rejected |\n| DATA-19 | Synchronize records with logical timestamps | Client logical timestamps are preserved; server processing time remains separate |
 
 Field-level test cases must be derived from `data-dictionary.md` and `api-contract.md`. At minimum, cover UUIDv4 format, required and blank values, each declared maximum text length, the two nullable fields, date-only parsing, timestamp timezone and ordering, parent existence and correct entity type, and preservation of logical timestamps. Test both valid boundary values and invalid values immediately outside the constraints. Client and server validation outcomes must be compared.
 
@@ -292,11 +292,11 @@ The tests must establish that the selected synchronization representation does n
 
 **Operation identity**
 
-A logical operation must retain the same operation ID throughout its transmission attempts.
+A logical operation must retain the same operation ID and payload throughout its transmission attempts. Full-record operations must retain the immutable snapshot created for that logical edit; change-log operations must retain one entry per logical operation.
 
 **Duplicate prevention**
 
-Repeated delivery of an already processed operation must not produce unintended duplicate effects.
+Repeated delivery of an already processed operation with the same ID and equivalent payload must return the existing outcome without reapplying the effect. Reuse of the same ID with a different payload must be rejected as an idempotency conflict.
 
 **Ordering**
 
@@ -304,7 +304,7 @@ Where operations affect the same record, the required logical sequence must be p
 
 **Acknowledgements**
 
-The client must not mark an operation processed based only on an attempted transmission or HTTP success.
+The client must only mark an operation processed after a valid per-operation receipt outcome of processed or duplicate. A rejected outcome must not be treated as processed. An HTTP success alone is insufficient.
 
 **Final-state verification**
 
@@ -703,6 +703,7 @@ The acceptance gates must be supported by actual verification evidence before be
 **Related documents:**
 
 - `requirements.md`
+- `data-dictionary.md`
 - `architecture.md`
 - `api-contract.md`
 - `sync-protocol.md`
