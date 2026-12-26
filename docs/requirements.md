@@ -4,7 +4,7 @@
 **Research title:** Design and Experimental Evaluation of an Offline-First Agricultural Data Collection Application for Unstable and Low-Bandwidth Network Conditions in Zambia  
 **Document type:** System Requirements Specification  
 **Status:** Approved research baseline; requirements specification under refinement  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 11 November 2026
 
 ---
@@ -204,35 +204,34 @@ The system shall support the following four agricultural data entities:
 1. **Farmer** — represents a farmer record.
 2. **Farm** — represents a farm associated with a farmer.
 3. **Crop** — represents a crop record associated with a farm.
-4. **Observation** — represents an agricultural observation associated with an applicable agricultural record.
+4. **Observation** — represents an agricultural observation associated with a Crop.
 
-### 8.2 Proposed Initial Data Fields
+### 8.2 Approved Data Fields and Constraints
 
-The approved initial data dictionary direction identifies the following fields.
+The approved entity fields, data types, requiredness, nullability, maximum lengths, timestamp conventions, identifier rules and relationships are defined in `data-dictionary.md`. That document is the authoritative domain-model specification and must be followed by frontend types, IndexedDB records, backend validation, PostgreSQL schema, synchronization payloads and test fixtures.
 
-| Entity | Proposed fields |
+The supported fields are:
+
+| Entity | Fields |
 |---|---|
 | Farmer | `farmer_id`, `first_name`, `last_name`, `created_at`, `updated_at` |
 | Farm | `farm_id`, `farmer_id`, `farm_name`, `district`, `created_at`, `updated_at` |
 | Crop | `crop_id`, `farm_id`, `crop_name`, `season`, `planting_date`, `created_at`, `updated_at` |
 | Observation | `observation_id`, `crop_id`, `observation_date`, `observation_type`, `notes`, `created_at`, `updated_at` |
 
-These fields represent the current proposed data dictionary. Exact field types, requiredness, optionality, validation constraints and relationship enforcement must be finalized in the data-model specification before implementation.
+### 8.3 Data Validation Requirements
 
-### 8.3 Data Validation Direction
+The client and server must enforce consistent rules from the approved data dictionary, including:
 
-The initial validation direction requires:
+- Client-generated UUIDv4 identifiers and valid parent references.
+- Required, nonblank fields and the specified maximum text lengths.
+- The explicitly nullable fields `Crop.planting_date` and `Observation.notes`.
+- Valid ISO 8601 calendar dates for date-only values.
+- UTC, timezone-aware logical timestamps, with `updated_at` not preceding `created_at`.
+- Preservation of logical record timestamps through synchronization.
+- Synthetic records for experimental workloads and no real farmer personal data.
 
-- Unique identifiers for supported entities.
-- Valid references between related records.
-- Consistent date values.
-- Nonblank values for required fields.
-- Explicit handling of optional or nullable fields.
-- Consistent validation rules on the client and server.
-- Synthetic data for experimental workloads.
-- Avoidance of unnecessary sensitive farmer information.
-
-The precise validation rules must be documented before the relevant data models and API schemas are implemented.
+The data dictionary is authoritative where a general statement in this requirements document is less specific. API request and response schemas must remain consistent with it.
 
 ---
 
@@ -396,11 +395,11 @@ This specification establishes the approved research requirements and the curren
 
 The research objectives, questions, scope, principal functional requirements, non-functional requirements and evaluation definitions are retained as approved project requirements.
 
-Detailed data-model constraints, API schemas and synchronization implementation mechanics remain subject to their respective design specifications and approval processes.
+The approved data model and field-level constraints are defined in `data-dictionary.md`. API schemas and synchronization implementation details remain governed by their respective specifications; unresolved implementation parameters must be identified there rather than described as undecided data-model constraints.
 
 **Implementation status:** Not implemented.
 
-**Next related documents:** `architecture.md`, `api-contract.md`, `sync-protocol.md` and `test-plan.md`.
+**Related documents:** `architecture.md`, `data-dictionary.md`, `api-contract.md`, `sync-protocol.md` and `test-plan.md`.
 
 ---
 
