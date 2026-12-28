@@ -16,16 +16,6 @@ class ErrorEnvelope:
         }
 
     @staticmethod
-    def not_found(resource: str, identifier: str) -> dict:
-        return {
-            "error": {
-                "code": "NOT_FOUND",
-                "message": f"{resource} with id '{identifier}' was not found",
-                "details": [],
-            }
-        }
-
-    @staticmethod
     def internal_error() -> dict:
         return {
             "error": {
@@ -40,7 +30,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
         details = []
         for err in exc.errors():
-            loc = ".".join(str(l) for l in err.get("loc", []))
+            loc = ".".join(str(loc_part) for loc_part in err.get("loc", []))
             details.append({"field": loc, "message": err.get("msg", "Invalid value")})
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -52,7 +42,13 @@ def register_exception_handlers(app: FastAPI) -> None:
         if exc.status_code == 404:
             return JSONResponse(
                 status_code=404,
-                content=ErrorEnvelope.not_found("Resource", str(exc.detail)),
+                content={
+                    "error": {
+                        "code": "NOT_FOUND",
+                        "message": str(exc.detail),
+                        "details": [],
+                    }
+                },
             )
         return JSONResponse(
             status_code=exc.status_code,
@@ -61,6 +57,7 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(DBAPIError)
     async def db_exception_handler(request: Request, exc: DBAPIError) -> JSONResponse:
+        # Log actual error internally; do not expose to client
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content=ErrorEnvelope.internal_error(),
